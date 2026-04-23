@@ -1,0 +1,57 @@
+services:
+  backend:
+    build: ./backend
+    container_name: endmin-backend
+    env_file:
+      - ./backend/.env
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: endmin
+      DB_PASSWORD: endmin123
+      DB_NAME: logistik_db
+    depends_on:
+      - mysql
+    restart: unless-stopped
+
+  frontend:
+    build: ./endmin-logistic
+    container_name: endmin-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.0
+    container_name: endmin-mysql
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: logistik_db
+      MYSQL_USER: endmin
+      MYSQL_PASSWORD: endmin123
+    volumes:
+      - mysql_data:/var/lib/mysql
+    restart: unless-stopped
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: endmin-pma
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_USER: endmin
+      PMA_PASSWORD: endmin123
+
+volumes:
+  mysql_data:
